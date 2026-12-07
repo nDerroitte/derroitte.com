@@ -196,3 +196,34 @@ nav a:hover { color: #000; }
   .tab { font-size: 16px; }
   nav a { font-size: 18px; }
 }
+
+/* Switch between the two views of the site (profile <-> timeline), next to the name.
+   Same look as the tabs: plain text, the current view is underlined. */
+.head { display: flex; align-items: baseline; gap: 28px; margin-bottom: 18px; position: relative; }
+.head h1 { margin-bottom: 0; view-transition-name: site-name; }
+.view-switch { display: flex; flex: none; gap: 18px; font-size: 16px; view-transition-name: view-switch; }
+.view-switch a {
+  color: #9a9a9a;
+  text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.view-switch a:hover { color: #000; }
+.view-switch a.on { color: #2a2a2a; border-color: #2a2a2a; cursor: default; }
+/* the name and the switch glide from their place on one page to their place on the other */
+::view-transition-group(site-name), ::view-transition-group(view-switch) { animation-duration: 0.7s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+@media (max-width: 720px) {
+  /* not enough room beside the name: the switch sits just above it */
+  .view-switch { position: absolute; left: 0; top: -34px; font-size: 14px; }
+}
+
+/* Page-to-page transition (home <-> /presentation): the old page fades out, the new one fades in */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out 0.4s ease both; }
+::view-transition-new(root) { animation: vt-in 0.6s ease 0.3s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
