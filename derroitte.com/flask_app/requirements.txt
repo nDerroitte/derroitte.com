@@ -1,3 +1,6 @@
 pyftpdlib
 python-dotenv
 Flask
+cryptography<48
+tzdata
+backports.zoneinfo; python_version < "3.9"

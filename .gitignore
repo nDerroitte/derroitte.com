@@ -19,3 +19,9 @@ derroitte.com/public_html/gr20/assets/people/
 derroitte.com/public_html/gr20/.secrets.php
 derroitte.com/public_html/gr20/config.js
 derroitte.com/public_html/gr20/assets/qr.png
+
+# Sources privees des enigmes (texte chiffre original, jamais deploye)
+private/
+# Donnees runtime des apps Flask (quotas SQLite, secrets d'enigmes)
+derroitte.com/flask_app/data/
+derroitte.com/flask_app/enigmes.secret.json

@@ -10,11 +10,25 @@ app = Flask(__name__)
 load_dotenv()
 
 app.secret_key = os.getenv('SECRET_KEY') 
+
+# Formulaire de dechiffrement des enigmes (/jeansimon/enigme/<slug>/...)
+# Un import rate (dependance manquante) ne doit pas faire tomber jeansimon.
+try:
+    import enigme
+    enigme.init_app(app)
+except Exception:
+    app.logger.exception("enigme: module non charge")
+
 PASSWORD = os.getenv("PASSWORD")
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+# Seuls onglets existants : empeche ?tab=.. ou ?tab=/chemin (listing/ecriture hors uploads)
+TABS = {'main', 'evg'}
+
+def safe_tab(value):
+    return value if value in TABS else 'main'
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -26,7 +40,9 @@ def uploads(filename):
 
 @app.route('/upload', methods=['POST'])
 def upload():
-    tab = request.form.get('tab', 'main') 
+    if not session.get('authenticated'):
+        abort(403)
+    tab = safe_tab(request.form.get('tab', 'main'))
     folder_path = os.path.join(app.config['UPLOAD_FOLDER'], tab)
 
     os.makedirs(folder_path, exist_ok=True) 
@@ -49,7 +65,7 @@ def index():
             return redirect(url_for('index'))
 
     authenticated = session.get('authenticated', False)
-    tab = request.args.get('tab', 'main')
+    tab = safe_tab(request.args.get('tab', 'main'))
 
     folder_path = os.path.join(app.config['UPLOAD_FOLDER'], tab)
     if not os.path.exists(folder_path):

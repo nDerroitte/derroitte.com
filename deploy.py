@@ -41,6 +41,10 @@ else:
 # meme si elles n'existent pas en local : SSL, outil de certif, montages d'apps.
 PROTECTED = {".well-known", "certsage.php", "jeansimon", "flask", "flask2", "mariage"}
 
+# Jamais envoyes (relatifs a LOCAL_DIR) : donnees runtime locales qui ecraseraient
+# celles du serveur (base SQLite des quotas d'enigme, galerie uploads/), caches Python.
+EXCLUDE = {"data", "uploads", "__pycache__"} if APP else set()
+
 FORCE = "--force" in sys.argv or os.environ.get("FORCE") == "1"
 MIRROR = "--mirror" in sys.argv or os.environ.get("MIRROR") == "1"
 DRY = "--dry-run" in sys.argv or os.environ.get("DRY_RUN") == "1"
@@ -83,6 +87,7 @@ def upload_all(ftp):
     sent = skipped = 0
     made = set()
     for root, _dirs, files in os.walk(LOCAL_DIR):
+        _dirs[:] = [d for d in _dirs if not (root == LOCAL_DIR and d in EXCLUDE)]
         rel = os.path.relpath(root, LOCAL_DIR).replace("\\", "/")
         rdir = REMOTE_DIR if rel == "." else f"{REMOTE_DIR}/{rel}"
         if rdir not in made:
